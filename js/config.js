@@ -16,7 +16,7 @@ window.APP_CONFIG = {
     // ==============================
 
     dataFolder:
-        "Heatwave-Monitoring-Dashboard/data/",
+        "data/",
 
     dataFilePattern:
         "HWCW_Status{n2}.json",
