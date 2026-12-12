@@ -17,7 +17,7 @@ const CONFIG = {
         "Heatwave",
 
     dataFolder:
-        "./Data/",
+        "./data/",
 
     startDate:
         "2026-03-01",
