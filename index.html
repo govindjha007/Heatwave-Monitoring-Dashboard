@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Heatwave Monitoring Dashboard</title>
+
+    <!-- Leaflet -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <!-- Dashboard CSS -->
+    <link
+        rel="stylesheet"
+        href="css/style2.css"
+    >
+
+</head>
+
+
+<body>
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<header class="dashboard-header">
+
+    <!-- NSUT LOGO -->
+
+    <div class="header-logo-left">
+
+        <img
+            src="images/nsut-logo.png"
+            alt="NSUT Logo"
+            onerror="this.style.display='none';"
+        >
+
+    </div>
+
+
+    <!-- TITLE -->
+
+    <div class="header-title">
+
+        <h1>
+            HEATWAVE MONITORING DASHBOARD
+        </h1>
+
+        <p>
+            Daily Temperature &amp; Humidity Observations
+        </p>
+
+    </div>
+
+
+    <!-- HEATWAVE CONTROLS -->
+
+    <div class="heatwave-controls">
+
+        <span class="heatwave-title">
+            HEATWAVE
+        </span>
+
+
+        <label class="heatwave-check-label">
+
+            <input
+                type="checkbox"
+                id="heatwaveToggle"
+            >
+
+            <span>
+                Heatwave
+            </span>
+
+        </label>
+
+
+        <label class="heatwave-check-label">
+
+            <input
+                type="checkbox"
+                id="severeHeatwaveToggle"
+            >
+
+            <span>
+                Severe Heatwave
+            </span>
+
+        </label>
+
+
+        <span id="heatwaveCount">
+            0 locations
+        </span>
+
+    </div>
+
+
+    <!-- IMD LOGO -->
+
+    <div class="header-logo-right">
+
+        <img
+            src="images/imd-logo.png"
+            alt="India Meteorological Department"
+            onerror="this.style.display='none';"
+        >
+
+    </div>
+
+</header>
+
+
+
+<!-- =========================================================
+     MAIN DASHBOARD
+========================================================= -->
+
+<div class="dashboard">
+
+
+    <!-- =====================================================
+         LEFT SIDEBAR
+    ====================================================== -->
+
+    <aside class="left-sidebar">
+
+
+        <!-- CALENDAR -->
+
+        <section class="panel calendar-panel">
+
+            <h2>
+                CALENDAR
+            </h2>
+
+
+            <label for="datePicker">
+                SELECT DATE
+            </label>
+
+
+            <input
+                id="datePicker"
+                type="date"
+                min="2026-03-01"
+                max="2026-06-30"
+                value="2026-03-01"
+            >
+
+
+            <div
+                id="selectedDateText"
+                class="selected-date"
+            >
+                01 March 2026
+            </div>
+
+
+            <div class="date-buttons">
+
+                <button
+                    id="previousDate"
+                    type="button"
+                >
+                    ◀ Previous
+                </button>
+
+
+                <button
+                    id="nextDate"
+                    type="button"
+                >
+                    Next ▶
+                </button>
+
+            </div>
+
+
+            
+
+        </section>
+
+
+
+        <!-- MAP LAYERS -->
+
+        <section class="panel layers-panel">
+
+            <h2>
+                MAP LAYERS
+            </h2>
+
+
+            <p class="panel-description">
+                Select the property to display on the map.
+            </p>
+
+
+            <label class="layer-checkbox">
+
+                <input
+                    type="checkbox"
+                    class="map-layer"
+                    data-variable="Mx_Temp"
+                    checked
+                >
+
+                <span>
+                    Maximum Temperature
+                </span>
+
+            </label>
+
+
+            <label class="layer-checkbox">
+
+                <input
+                    type="checkbox"
+                    class="map-layer"
+                    data-variable="Mn_Temp"
+                >
+
+                <span>
+                    Minimum Temperature
+                </span>
+
+            </label>
+
+
+            <label class="layer-checkbox">
+
+                <input
+                    type="checkbox"
+                    class="map-layer"
+                    data-variable="Mx_Dep"
+                >
+
+                <span>
+                    Maximum Temperature<br>
+                    Departure
+                </span>
+
+            </label>
+
+
+            <label class="layer-checkbox">
+
+                <input
+                    type="checkbox"
+                    class="map-layer"
+                    data-variable="Mn_Dep"
+                >
+
+                <span>
+                    Minimum Temperature<br>
+                    Departure
+                </span>
+
+            </label>
+
+
+            <label class="layer-checkbox">
+
+                <input
+                    type="checkbox"
+                    class="map-layer"
+                    data-variable="RH_0830"
+                >
+
+                <span>
+                    Relative Humidity 08:30
+                </span>
+
+            </label>
+
+
+            <label class="layer-checkbox">
+
+                <input
+                    type="checkbox"
+                    class="map-layer"
+                    data-variable="RH_1730"
+                >
+
+                <span>
+                    Relative Humidity 17:30
+                </span>
+
+            </label>
+
+        </section>
+
+
+
+        <!-- GRAPHICAL ANALYSIS BUTTON -->
+
+        <button
+            id="graphsButton"
+            class="graphs-button"
+            type="button"
+        >
+            GRAPHICAL ANALYSIS
+        </button>
+
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAP
+    ====================================================== -->
+
+    <main class="map-section">
+
+
+        <div class="map-header">
+
+            <div>
+
+                <h2 id="mapTitle">
+                    Maximum Temperature
+                </h2>
+
+                <p id="mapSubtitle">
+                    01 March 2026
+                </p>
+
+            </div>
+
+
+            <div class="map-actions">
+
+                <button
+                    id="indiaButton"
+                    type="button"
+                >
+                    INDIA
+                </button>
+
+
+                <button
+                    id="refreshButton"
+                    type="button"
+                >
+                    ↻ REFRESH
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- MAP -->
+
+        <div
+            id="map"
+            aria-label="India Heatwave Map"
+        ></div>
+
+
+        <div class="map-footer">
+
+            <span>
+                ● GeoServer
+            </span>
+
+            <span>
+                Leaflet | OpenStreetMap | GeoServer WMS
+            </span>
+
+        </div>
+
+    </main>
+
+
+
+    <!-- =====================================================
+         RIGHT SIDEBAR
+    ====================================================== -->
+
+    <aside class="right-sidebar">
+
+
+        <!-- =================================================
+             LEGEND
+        ================================================== -->
+
+        <section class="right-panel legend-panel">
+
+            <h2>
+                LEGEND
+            </h2>
+
+
+            <div
+                id="legendTitle"
+                class="legend-title"
+            >
+                Maximum Temperature
+            </div>
+
+
+            <!-- SQUARE LEGEND AREA -->
+
+            <div class="legend-box">
+
+                <img
+                    id="geoserverLegend"
+                    class="geoserver-legend-image"
+                    alt="GeoServer Legend"
+                >
+
+
+                <div
+                    id="legendFallback"
+                    class="legend-fallback"
+                >
+                    Loading GeoServer legend...
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             STATISTICS
+        ================================================== -->
+
+        <section class="right-panel statistics-panel">
+
+            <h2>
+                STATISTICS
+            </h2>
+
+
+            <div
+                id="statisticsDate"
+                class="statistics-date"
+            >
+                01 March 2026
+            </div>
+
+
+            <!-- TOTAL STATIONS -->
+
+            <div class="stat-card station-card">
+
+                <h3>
+                    OBSERVING STATIONS
+                </h3>
+
+
+                <div class="station-total">
+
+                    <span>
+                        Total Stations
+                    </span>
+
+                    <strong id="totalStations">
+                        --
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- MAXIMUM TEMPERATURE -->
+
+            <div class="stat-card">
+
+                <h3>
+                    Maximum Temperature
+                </h3>
+
+                <div
+                    id="maxTemp"
+                    class="stat-content"
+                >
+                    No data available
+                </div>
+
+            </div>
+
+
+
+            <!-- MINIMUM TEMPERATURE -->
+
+            <div class="stat-card">
+
+                <h3>
+                    Minimum Temperature
+                </h3>
+
+                <div
+                    id="minTemp"
+                    class="stat-content"
+                >
+                    No data available
+                </div>
+
+            </div>
+
+
+
+            <!-- MAXIMUM TEMPERATURE DEPARTURE -->
+
+            <div class="stat-card">
+
+                <h3>
+                    Maximum Temperature Departure
+                </h3>
+
+                <div
+                    id="maxTempDep"
+                    class="stat-content"
+                >
+                    No data available
+                </div>
+
+            </div>
+
+
+
+            <!-- MINIMUM TEMPERATURE DEPARTURE -->
+
+            <div class="stat-card">
+
+                <h3>
+                    Minimum Temperature Departure
+                </h3>
+
+                <div
+                    id="minTempDep"
+                    class="stat-content"
+                >
+                    No data available
+                </div>
+
+            </div>
+
+
+
+            <!-- RH 08:30 -->
+
+            <div class="stat-card">
+
+                <h3>
+                    Relative Humidity 08:30
+                </h3>
+
+                <div
+                    id="rh0830"
+                    class="stat-content"
+                >
+                    No data available
+                </div>
+
+            </div>
+
+
+
+            <!-- RH 17:30 -->
+
+            <div class="stat-card">
+
+                <h3>
+                    Relative Humidity 17:30
+                </h3>
+
+                <div
+                    id="rh1730"
+                    class="stat-content"
+                >
+                    No data available
+                </div>
+
+            </div>
+
+
+
+            <!-- STATUS -->
+
+            <div class="data-status-box">
+
+                <div
+                    id="dataStatus"
+                    class="status loading"
+                >
+                    Loading data...
+                </div>
+
+
+                <div
+                    id="stationStatus"
+                    class="station-status"
+                >
+                    Loading stations...
+                </div>
+
+            </div>
+
+        </section>
+
+    </aside>
+
+</div>
+
+
+
+<!-- =========================================================
+     GRAPHICAL ANALYSIS POPUP
+========================================================= -->
+
+<!-- =====================================================
+     GRAPHICAL ANALYSIS MODAL
+===================================================== -->
+
+<div id="graphsModal" class="graph-modal hidden">
+
+    <div class="graph-modal-content">
+
+        <!-- HEADER -->
+
+        <div class="graph-modal-header">
+
+            <div>
+                <h2>Graphical Analysis</h2>
+                <p>
+                    Station-wise temperature and humidity analysis
+                </p>
+            </div>
+
+            <button
+                id="closeGraphs"
+                class="graph-close-button"
+                type="button"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <!-- CONTROLS -->
+
+        <div class="graph-controls">
+
+            <!-- STATION SEARCH -->
+
+           <div class="graph-control station-search-control">
+
+               <label for="graphStationSearch">
+                 Search Station
+               </label>
+
+           <input
+               type="text"
+               id="graphStationSearch"
+               placeholder="Type station name..."
+               autocomplete="off"
+            >
+
+    </div>
+
+            <!-- STATION -->
+
+            <div class="graph-control">
+
+                <label for="graphStation">
+                    Station
+                </label>
+
+                <select id="graphStation">
+
+                    <option value="">
+                        Select Station
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- FROM DATE -->
+
+            <div class="graph-control">
+
+                <label for="graphStart">
+                    From Date
+                </label>
+
+                <input
+                    type="date"
+                    id="graphStart"
+                    min="2026-03-01"
+                    max="2026-06-30"
+                >
+
+            </div>
+
+
+            <!-- TO DATE -->
+
+            <div class="graph-control">
+
+                <label for="graphEnd">
+                    To Date
+                </label>
+
+                <input
+                    type="date"
+                    id="graphEnd"
+                    min="2026-03-01"
+                    max="2026-06-30"
+                >
+
+            </div>
+
+
+            <!-- PARAMETER -->
+
+            <div class="graph-control">
+
+                <label for="graphVariable">
+                    Parameter
+                </label>
+
+                <select id="graphVariable">
+
+                    <option value="Mx_Temp">
+                        Maximum Temperature
+                    </option>
+
+                    <option value="Mn_Temp">
+                        Minimum Temperature
+                    </option>
+
+                    <option value="Mx_Dep">
+                        Maximum Temperature Departure
+                    </option>
+
+                    <option value="Mn_Dep">
+                        Minimum Temperature Departure
+                    </option>
+
+                    <option value="RH_0830">
+                        Relative Humidity 08:30
+                    </option>
+
+                    <option value="RH_1730">
+                        Relative Humidity 17:30
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- GENERATE -->
+
+            <button
+                id="generateGraph"
+                class="generate-graph-button"
+                type="button"
+            >
+                Generate Graph
+            </button>
+
+        </div>
+
+
+        <!-- STATUS -->
+
+        <div
+            id="graphStatus"
+            class="graph-status"
+        ></div>
+
+
+        <!-- CHART -->
+
+        <div class="analysis-chart-container">
+
+            <canvas id="analysisChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     LEAFLET JS
+========================================================= -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+></script>
+
+
+
+<!-- =========================================================
+     CHART JS
+========================================================= -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+></script>
+
+
+
+<!-- =========================================================
+     APPLICATION JS
+========================================================= -->
+
+<script
+    src="js/app2.js"
+></script>
+
+
+</body>
+
+</html>
